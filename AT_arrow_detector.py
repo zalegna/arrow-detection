@@ -32,8 +32,6 @@ def getArrowContour(frame):
 
     binary_map = cv2.adaptiveThreshold(FINAL, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 9, 4)
 
-    # binary_map = cv2.Canny(FINAL, 70, 150)
-
     #Define a kernel
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))
     #Apply morphological closing to seal small gaps
