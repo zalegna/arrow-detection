@@ -1,7 +1,6 @@
 import cv2
 import numpy as np
 
-# 0 is usually the built-in webcam, try 1 or 2 for external USB cameras
 cap = cv2.VideoCapture(0)
 
 if not cap.isOpened():
