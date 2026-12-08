@@ -1,5 +1,6 @@
 import cv2
 import numpy as np
+import math
 
 print(cv2.__version__)
 
@@ -30,7 +31,7 @@ def getArrowContour(frame):
     binary_map = cv2.Canny(frame, 70, 150)
 
     #Define a kernel
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
     #Apply morphological closing to seal small gaps
     closed = cv2.morphologyEx(binary_map, cv2.MORPH_CLOSE, kernel)
 
@@ -50,8 +51,34 @@ def getArrowContour(frame):
             perimeter = cv2.arcLength(maxContour, True)
             # Approximate the contour to a closed polygon
             approx = cv2.approxPolyDP(maxContour, 0.02 * perimeter, True)
-            return approx
-    return None
+            moments = cv2.moments(approx)
+            cX = int(moments["m10"] / moments["m00"])
+            cY = int(moments["m01"] / moments["m00"])
+
+            return approx, (cX, cY)
+    return None, None
+
+def drawArrow(contour, color = (0, 0, 255)):
+    contour = np.array(contour)
+    points = contour.squeeze().tolist()
+    
+    for i in range (len(points)):
+        points[i]=tuple(points[i])
+
+    cv2.line(frame, points[0], points[-1], color, 5)
+    for i in range (len(points) - 1):
+        cv2.line(frame, points[i], points[i+1], color, 5)
+
+def displayText(text):
+    coordinates = (200, 250)  
+    font = cv2.FONT_HERSHEY_SIMPLEX 
+    font_scale = 1 
+    color = (0, 0, 0)  
+    thickness = 2  
+    cv2.putText(
+        frame, text, coordinates, font, font_scale, color, thickness, cv2.LINE_AA)
+
+last_contour = [[], (0, 0)]
 
 while True:
     ret, frame = cap.read()
@@ -60,28 +87,17 @@ while True:
         print("no frame")
         break
 
-    arrow_contour=getArrowContour(frame)
+    arrow_contour, arrow_center = getArrowContour(frame)
+
     if (arrow_contour is not None):
-        cv2.drawContours(frame, arrow_contour, -1, (0, 255, 0), 3)
-        points = arrow_contour.squeeze().tolist()
-
-        for i in range (len(points)):
-            points[i]=tuple(points[i])
-
-        cv2.line(frame, points[0], points[-1], (0, 0, 255), 5)
-        for i in range (len(points) - 1):
-            cv2.line(frame, points[i], points[i+1], (0, 0, 255), 5)
-
-    # else:
-    #     text = "No contours detected"
-
-    #     coordinates = (200, 250)  
-    #     font = cv2.FONT_HERSHEY_SIMPLEX 
-    #     font_scale = 1 
-    #     color = (0, 0, 0)  
-    #     thickness = 2  
-    #     cv2.putText(
-    #         frame, text, coordinates, font, font_scale, color, thickness, cv2.LINE_AA)
+        drawArrow(arrow_contour)
+        cv2.circle(frame, arrow_center, 3, (0, 0, 255), 5)
+        last_contour = [arrow_contour, arrow_center]
+    else:
+        if len(last_contour[0])>0:
+            drawArrow(last_contour[0], (255, 0, 0))
+            cv2.circle(frame, last_contour[1], 3, (0, 0, 255), 5)
+       
     cv2.imshow('Computer Camera', frame)
     # Press 'q' to exit the loop
     if cv2.waitKey(1) & 0xFF == ord('q'):
