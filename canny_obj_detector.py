@@ -1,14 +1,12 @@
-import cv2
-import numpy as np
-import math
+import cv2, numpy as np, time
 
 print(cv2.__version__)
 
-cap = cv2.VideoCapture(0)
+# cap = cv2.VideoCapture(0)
 
-if not cap.isOpened():
-    print("no camera :(")
-    exit()
+# if not cap.isOpened():
+#     print("no camera :(")
+#     exit()
 
 #Camera dimensions
 HEIGHT=640
@@ -29,6 +27,7 @@ def process_frame(frame):
 
 def getArrowContour(frame):
     binary_map = cv2.Canny(frame, 70, 150)
+    # binary_map = cv2.adaptiveThreshold(frame, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 9, 4)
 
     #Define a kernel
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
@@ -55,10 +54,10 @@ def getArrowContour(frame):
             cX = int(moments["m10"] / moments["m00"])
             cY = int(moments["m01"] / moments["m00"])
 
-            return approx, (cX, cY)
-    return None, None
+            return maxContour, approx, (cX, cY)
+    return None, None, None
 
-def drawArrow(contour, color = (0, 0, 255)):
+def drawArrow(contour, frame, color = (0, 0, 255)):
     contour = np.array(contour)
     points = contour.squeeze().tolist()
     
@@ -69,7 +68,7 @@ def drawArrow(contour, color = (0, 0, 255)):
     for i in range (len(points) - 1):
         cv2.line(frame, points[i], points[i+1], color, 5)
 
-def displayText(text):
+def displayText(text, frame):
     coordinates = (200, 250)  
     font = cv2.FONT_HERSHEY_SIMPLEX 
     font_scale = 1 
@@ -78,31 +77,32 @@ def displayText(text):
     cv2.putText(
         frame, text, coordinates, font, font_scale, color, thickness, cv2.LINE_AA)
 
-last_contour = [[], (0, 0)]
+# last_contour = [[], (0, 0)]
 
-while True:
-    ret, frame = cap.read()
+# while True:
+#     ret, frame = cap.read()
     
-    if not ret:
-        print("no frame")
-        break
+#     if not ret:
+#         print("no frame")
+#         break
 
-    arrow_contour, arrow_center = getArrowContour(frame)
+#     newFrame = process_frame(frame)
+#     arrow_contour, simple_arrow_contour, arrow_center = getArrowContour(newFrame)
 
-    if (arrow_contour is not None):
-        drawArrow(arrow_contour)
-        cv2.circle(frame, arrow_center, 3, (0, 0, 255), 5)
-        last_contour = [arrow_contour, arrow_center]
-    else:
-        if len(last_contour[0])>0:
-            drawArrow(last_contour[0], (255, 0, 0))
-            cv2.circle(frame, last_contour[1], 3, (0, 0, 255), 5)
+#     if (arrow_contour is not None):
+#         drawArrow(arrow_contour)
+#         cv2.circle(frame, arrow_center, 3, (0, 0, 255), 5)
+#         last_contour = [arrow_contour, arrow_center]
+#     else:
+#         if len(last_contour[0])>0:
+#             drawArrow(last_contour[0], (255, 0, 0))
+#             cv2.circle(frame, last_contour[1], 3, (0, 0, 255), 5)
        
-    cv2.imshow('Computer Camera', frame)
-    # Press 'q' to exit the loop
-    if cv2.waitKey(1) & 0xFF == ord('q'):
-        break
+#     cv2.imshow('Computer Camera', frame)
+#     # Press 'q' to exit the loop
+#     if cv2.waitKey(1) & 0xFF == ord('q'):
+#         break
 
-# Release resources
-cap.release()
-cv2.destroyAllWindows()
+# # Release resources
+# cap.release()
+# cv2.destroyAllWindows()
