@@ -1,5 +1,4 @@
 # OpenCV Arrow Detector
-As of 12-6-26, the program is only able to detect contours. Further updates will involve determining arrow direction.
 Runs on Python 3.9 and OpenCV 5
 
 My first attempt was on hsv_arrow_finder.py, second was AT_arrow_detector.py, and most recent is canny_obj_detector.
