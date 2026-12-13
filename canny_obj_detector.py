@@ -17,12 +17,13 @@ minArea = 1000
 
 def process_frame(frame):
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-    blurred = cv2.GaussianBlur(gray, (3, 3), 0)
+    blurred = cv2.GaussianBlur(gray, (5, 5), 0)
+    #This is a sharpening kernal for a convolution
     kernel = np.array([[0, -1, 0],
                         [-1, 5, -1],
                         [0, -1, 0]])
     sharpened = cv2.filter2D(blurred, -1, kernel)
-    cleaned = cv2.medianBlur(sharpened, 5)
+    cleaned = cv2.medianBlur(sharpened, 9)
     return cleaned
 
 def getArrowContour(frame):
@@ -51,8 +52,9 @@ def getArrowContour(frame):
             # Approximate the contour to a closed polygon
             approx = cv2.approxPolyDP(maxContour, 0.02 * perimeter, True)
             moments = cv2.moments(approx)
-            cX = int(moments["m10"] / moments["m00"])
-            cY = int(moments["m01"] / moments["m00"])
+            if moments["m00"]>0:
+                cX = int(moments["m10"] / moments["m00"])
+                cY = int(moments["m01"] / moments["m00"])
 
             return maxContour, approx, (cX, cY)
     return None, None, None
